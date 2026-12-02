@@ -20,6 +20,15 @@ def load_dataset(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def case_kind(case):
+    value = str(case.get("case_type", "")).replace("_", "").lower()
+    if value == "positivekev":
+        return "positive"
+    if value == "negativenonkev":
+        return "negative"
+    return None
+
+
 def select_cases(dataset, mode="subset"):
     cases = dataset["cases"]
 
@@ -28,8 +37,8 @@ def select_cases(dataset, mode="subset"):
     if mode != "subset":
         raise ValueError(f"Unknown mode: {mode}")
 
-    positives = [c for c in cases if c.get("case_type") == "positive_kev"]
-    negatives = [c for c in cases if c.get("case_type") == "negative_nonkev"]
+    positives = [c for c in cases if case_kind(c) == "positive"]
+    negatives = [c for c in cases if case_kind(c) == "negative"]
 
     selected = [positives[i - 1] for i in SUBSET_POSITIVE_POSITIONS]
     selected.append(negatives[SUBSET_NEGATIVE_POSITION - 1])
@@ -50,13 +59,14 @@ def expected_for_positive(case):
 
 def questions_for_case(case):
     cve_id = case["cve_id"]
+    kind = case_kind(case)
     case_type = case.get("case_type")
     prompts = case["evaluation_questions"]
 
-    if case_type == "positive_kev":
+    if kind == "positive":
         checks = POSITIVE_CHECKS
         answers = expected_for_positive(case)
-    elif case_type == "negative_nonkev":
+    elif kind == "negative":
         checks = NEGATIVE_CHECKS
         answers = case["answer_guidance"][: len(NEGATIVE_CHECKS)]
     else:

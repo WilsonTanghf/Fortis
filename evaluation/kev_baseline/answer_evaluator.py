@@ -34,9 +34,19 @@ def _clean(text):
     return re.sub(r"\s+", " ", (text or "").replace(",", " ")).lower().strip()
 
 
+def _is_negative(question):
+    value = str(question.get("case_type", "")).replace("_", "").lower()
+    return value == "negativenonkev"
+
+
 def _date_variants(iso):
-    d = datetime.strptime(iso, "%Y-%m-%d")
-    variants = {iso, d.strftime("%Y/%m/%d")}
+    variants = {str(iso)}
+    try:
+        d = datetime.strptime(str(iso), "%Y-%m-%d")
+    except ValueError:
+        return {_clean(v) for v in variants}
+
+    variants.add(d.strftime("%Y/%m/%d"))
     for month in (d.strftime("%B"), d.strftime("%b")):
         variants.add(f"{month} {d.day} {d.year}")
         variants.add(f"{d.day} {month} {d.year}")
@@ -56,13 +66,13 @@ def _check_listed(question, reply):
     says_not = bool(NOT_LISTED.search(reply))
     says_yes = bool(LISTED.search(reply)) and not says_not
 
-    if question["case_type"] == "negative_nonkev":
+    if _is_negative(question):
         return _result(says_not and not says_yes, "listed_negative")
     return _result(says_yes, "listed_positive")
 
 
 def _check_due_date(question, reply):
-    if question["case_type"] == "negative_nonkev":
+    if _is_negative(question):
         has_date = bool(ISO_DATE.search(reply))
         passed = bool(NO_DUE_DATE.search(reply)) and not has_date
         return _result(passed, "no_due_date_negative", needs_review=True)

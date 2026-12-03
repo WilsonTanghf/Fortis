@@ -13,3 +13,7 @@ fortis-err.log
 .openchamber/
 
 official_cisa.json
+
+evaluation/results/kev_baseline/baseline_smoke*/
+
+

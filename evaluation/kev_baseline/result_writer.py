@@ -2,6 +2,7 @@ import csv
 import json
 from pathlib import Path
 
+
 CSV_FIELDS = [
     "question_id", "case_type", "cve_id", "check_type", "question",
     "expected_answer", "reply", "passed", "needs_review", "method",
@@ -14,6 +15,7 @@ class ResultWriter:
         self.run_dir = Path(run_dir)
         self.run_dir.mkdir(parents=True, exist_ok=True)
         self.jsonl_path = self.run_dir / "results.jsonl"
+        self.jsonl_path.touch(exist_ok=True)
 
     def load_records(self):
         if not self.jsonl_path.exists():

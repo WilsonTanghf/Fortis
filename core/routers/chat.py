@@ -8,6 +8,7 @@ from .. import rag, store
 from .. import report_intent as ri
 from ..config import settings
 from ..condense import condense_query
+from ..kev_lookup import enrich_message_with_kev
 from ..rag import ROLE_PRESETS
 from ..structured import FORMAT_INSTRUCTIONS, REPAIR_INSTRUCTIONS, detect_structured_output_request, reply_has_valid_diagram, is_valid_gfm_table
 from .report import generate_report_result
@@ -81,7 +82,8 @@ async def chat_endpoint(req: ChatRequest):
         reply = await run_structured_turn(req.engagement_id, req.message, req.history or [], intent, role)
         await _persist_turn(req.engagement_id, req.message, reply)
         return {"reply": reply}
-    messages = rag.build_chat_messages(req.engagement_id, req.message, req.history, role=role, retrieval_query=retrieval_query)
+    enriched_message = enrich_message_with_kev(req.message)
+    messages = rag.build_chat_messages(req.engagement_id, enriched_message, req.history, role=role, retrieval_query=retrieval_query)
     reply = await chat(messages)
     await _persist_turn(req.engagement_id, req.message, reply)
     return {"reply": reply}
@@ -119,7 +121,9 @@ async def chat_stream_endpoint(req: ChatRequest):
         async def generator():
             yield reply
         return StreamingResponse(generator(), media_type="text/plain")
-    messages = rag.build_chat_messages(req.engagement_id, req.message, req.history, role=role, retrieval_query=retrieval_query)
+    enriched_message = enrich_message_with_kev(req.message)
+    messages = rag.build_chat_messages(req.engagement_id, enriched_message, req.history, role=role, retrieval_query=retrieval_query)
+
 
     async def generator():
         acc = []
@@ -127,6 +131,7 @@ async def chat_stream_endpoint(req: ChatRequest):
             acc.append(token)
             yield token
         await _persist_turn(req.engagement_id, req.message, "".join(acc))
+
 
     return StreamingResponse(generator(), media_type="text/plain")
 

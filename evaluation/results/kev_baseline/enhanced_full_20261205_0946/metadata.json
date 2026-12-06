@@ -1,0 +1,68 @@
+{
+  "mode": "full",
+  "limit": null,
+  "started_utc": "2026-12-05T01:46:55.150879+00:00",
+  "finished_utc": "2026-12-05T05:04:07.629208+00:00",
+  "base_url": "http://127.0.0.1:8757",
+  "engagement_id": "kev-evaluation-kev-baseline-20261205-094655",
+  "role": null,
+  "dataset": "C:\\Coursework\\Fortis\\evaluation\\datasets\\curated_kev_40\\curated_kev_40.json",
+  "dataset_metadata": {
+    "dataset_name": "Fortis curated KEV evaluation dataset",
+    "schema_version": "2.0",
+    "generated_at_utc": "2026-11-22T13:50:47.200436+00:00",
+    "seed": 40,
+    "catalog_url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+    "catalog_version": "2026.11.20",
+    "catalog_release": "2026-11-20T17:48:39.1516Z",
+    "snapshot_entry_count": 1790,
+    "snapshot_sha256": "12c9ca4c5350ecacdf22bdce91b4ffcf06b8c8dc9c69b8bfb4c1a21be7a5fe50",
+    "positive_count": 35,
+    "negative_count": 5,
+    "total_count": 40,
+    "sampling": {
+      "target_quotas": {
+        "RCE": 6,
+        "Auth_Bypass": 6,
+        "Access_PrivEsc": 5,
+        "SQL_Injection": 3,
+        "OS_Cmd_Injection": 3,
+        "Path_Traversal": 3,
+        "SSRF": 2,
+        "Unrestricted_Upload": 2,
+        "DoS": 2,
+        "InfoLeak_Crypto": 2,
+        "Logging_Monitoring": 1
+      },
+      "actual_sampling_categories": {
+        "Logging_Monitoring": 1,
+        "SQL_Injection": 3,
+        "SSRF": 2,
+        "Unrestricted_Upload": 2,
+        "Auth_Bypass": 6,
+        "Path_Traversal": 3,
+        "InfoLeak_Crypto": 2,
+        "OS_Cmd_Injection": 3,
+        "DoS": 2,
+        "Access_PrivEsc": 5,
+        "RCE": 6
+      },
+      "quota_deficits": {},
+      "classification_note": "CWE and keyword categories are sampling heuristics and have not been manually validated."
+    },
+    "limitations": [
+      "Negative labels apply only to the complete KEV snapshot supplied for this run.",
+      "Absence from KEV does not imply no exploitation, low risk, or no need to patch.",
+      "Null means the snapshot provides no value for that field; it does not mean confirmed No.",
+      "Categories are sampling heuristics, not framework-mapping gold-standard labels.",
+      "Negative cases are purposefully selected and do not represent all non-KEV vulnerabilities.",
+      "Reference links are provided for manual review; the script does not verify CVEs online.",
+      "SHA-256 identifies the input file but does not independently authenticate its source.",
+      "This script builds a dataset. It does not run Fortis or evaluate model performance."
+    ]
+  },
+  "git_commit": null,
+  "python": "3.11.9",
+  "question_count": 190,
+  "record_count": 190
+}

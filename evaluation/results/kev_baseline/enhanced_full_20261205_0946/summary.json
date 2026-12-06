@@ -1,0 +1,53 @@
+{
+  "overall": {
+    "total": 190,
+    "passed": 119,
+    "accuracy": 0.6263
+  },
+  "errors": 0,
+  "needs_review": 85,
+  "by_case_type": {
+    "negative_non_kev": {
+      "total": 15,
+      "passed": 15,
+      "accuracy": 1.0
+    },
+    "positive_kev": {
+      "total": 175,
+      "passed": 104,
+      "accuracy": 0.5943
+    }
+  },
+  "by_check_type": {
+    "absence": {
+      "total": 5,
+      "passed": 5,
+      "accuracy": 1.0
+    },
+    "due_date": {
+      "total": 40,
+      "passed": 5,
+      "accuracy": 0.125
+    },
+    "forensic_triage": {
+      "total": 35,
+      "passed": 3,
+      "accuracy": 0.0857
+    },
+    "listed": {
+      "total": 40,
+      "passed": 40,
+      "accuracy": 1.0
+    },
+    "ransomware": {
+      "total": 35,
+      "passed": 35,
+      "accuracy": 1.0
+    },
+    "required_action": {
+      "total": 35,
+      "passed": 31,
+      "accuracy": 0.8857
+    }
+  }
+}

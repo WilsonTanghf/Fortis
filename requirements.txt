@@ -22,3 +22,10 @@ pywebview
 # llama-cpp-python is NOT listed here: setup.ps1 / setup.sh install it
 # separately, choosing the CPU or CUDA wheel based on GPU detection. Set
 # FORTIS_LLM_BACKEND=stub to run the app without it.
+
+# OCR screenshot analysis (CPU). Versions below are the ones the OCR
+# evaluation and unit tests were run with.
+easyocr==1.7.2
+pillow
+torch==2.15.0
+torchvision==0.29.2

@@ -1,8 +1,13 @@
+import os
+import tempfile
+from pathlib import Path
 from typing import List, Dict, Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
+
 
 from .. import rag, store
 from .. import report_intent as ri
@@ -16,6 +21,8 @@ from engine import chat, chat_stream
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+ALLOWED_IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
 
 class ChatRequest(BaseModel):
     engagement_id: str
@@ -37,7 +44,6 @@ async def _persist_turn(engagement_id: str, user_text: str, assistant_text: str)
         store.append_chat_message(engagement_id, "assistant", assistant_text)
     except Exception:
         pass
-
 
 async def run_structured_turn(engagement_id: str, message: str, history, intent: str, role: Optional[str] = None) -> str:
     if role is not None and role not in ROLE_PRESETS:
@@ -134,6 +140,86 @@ async def chat_stream_endpoint(req: ChatRequest):
 
 
     return StreamingResponse(generator(), media_type="text/plain")
+
+
+async def _save_upload(upload) -> str:
+    """Stream an upload to a temp file, enforcing type and size limits."""
+    suffix = Path(upload.filename or "").suffix.lower()
+    if suffix not in ALLOWED_IMAGE_SUFFIXES:
+        raise HTTPException(415, "Unsupported image type. Use PNG, JPEG, BMP or WebP.")
+    fd, path = tempfile.mkstemp(suffix=suffix, prefix="fortis_ocr_")
+    size = 0
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            while True:
+                chunk = await upload.read(1024 * 1024)
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > MAX_UPLOAD_BYTES:
+                    raise HTTPException(413, "Image exceeds 20 MiB.")
+                handle.write(chunk)
+    except BaseException:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+        raise
+    return path
+
+
+@router.post("/image")
+async def chat_image_endpoint(
+    engagement_id: str = Form(...),
+    message: str = Form(""),
+    role: Optional[str] = Form(None),
+    file: UploadFile = File(...),
+):
+    _require_engagement(engagement_id)
+    message = store.clean(message).strip() or "Analyse the indicators in this screenshot."
+    role = role if role in ROLE_PRESETS else None
+
+    try:
+        from ..ocr_kev_pipeline import build_evidence
+    except ImportError:
+        raise HTTPException(503, "OCR dependencies are not installed.")
+
+    path = await _save_upload(file)
+    try:
+        evidence = await run_in_threadpool(build_evidence, path)
+    except ImportError:
+        raise HTTPException(503, "OCR dependencies are not installed.")
+    except ValueError:
+        raise HTTPException(400, "Image could not be processed (unreadable or too large).")
+    except Exception:
+        raise HTTPException(500, "OCR failed.")
+    finally:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+
+    cves = evidence["iocs"].get("cves", [])
+    retrieval_query = " ".join([message] + cves)
+    full_message = f"{message}\n\n{evidence['evidence_text']}"
+    messages = rag.build_chat_messages(
+        engagement_id, full_message, None, role=role, retrieval_query=retrieval_query
+    )
+    reply = await chat(messages)
+
+    name = store.clean(Path(file.filename or "screenshot").name)[:80]
+    await _persist_turn(engagement_id, f"[Screenshot: {name}] {message}", reply)
+    return {
+        "reply": reply,
+        "ocr": {
+            "iocs": evidence["iocs"],
+            "kev_hits": evidence["kev_hits"],
+            "kev_misses": evidence["kev_misses"],
+            "kev_errors": evidence["kev_errors"],
+            "skipped_cves": evidence["skipped_cves"],
+        },
+    }
+
 
 
 @router.get("/history/{engagement_id}")

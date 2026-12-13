@@ -5,10 +5,12 @@ import hashlib
 import json
 from pathlib import Path
 
+import PIL
 from PIL import Image, ImageDraw, ImageFont
 
 WIDTH, HEIGHT = 1400, 440
 CATEGORIES = ("ips", "cves", "domains", "hashes")
+
 
 def build_scenarios():
     sample_md5 = hashlib.md5(
@@ -19,7 +21,6 @@ def build_scenarios():
     sample_sha256 = hashlib.sha256(
         b"fortis-synthetic-ocr-benchmark-v1"
     ).hexdigest()
-
 
     # filename, title, dark background, body lines, expected values
     return [
@@ -137,7 +138,6 @@ def load_fonts(font_path=None):
             Path("/System/Library/Fonts/Menlo.ttc"),
         ]
 
-
     for path in candidates:
         if path.is_file():
             fonts = [
@@ -145,7 +145,6 @@ def load_fonts(font_path=None):
                 for size in (24, 20, 15)
             ]
             return path.name, fonts
-
 
     raise FileNotFoundError(
         "Font not found. Provide a valid path using --font-path."
@@ -160,7 +159,10 @@ def draw_text(draw, position, text, font, color, bounds):
         box[0] < left or box[1] < top
         or box[2] > right or box[3] > bottom
     ):
-        raise ValueError(f"Text exceeds its allowed area: {text}")
+        raise ValueError(
+            f"Text exceeds its allowed area: {text!r} "
+            f"box={box} bounds={bounds}"
+        )
 
     draw.text(position, text, font=font, fill=color)
 
@@ -176,12 +178,10 @@ def generate(out_dir, font_path=None, overwrite=False):
             "Output files exist. Use a new folder or --overwrite."
         )
 
-
     font_name, fonts = load_fonts(font_path)
     title_font, body_font, footer_font = fonts
     rendered = []
     records = []
-
 
     for filename, title, dark, lines, expected in scenarios:
         background = (30, 34, 42) if dark else (245, 248, 252)
@@ -204,14 +204,12 @@ def generate(out_dir, font_path=None, overwrite=False):
             fill=(148, 163, 184), width=2,
         )
 
-
         for index, text in enumerate(lines):
             y = 115 + index * 52
             draw_text(
                 draw, (40, y), text, body_font, foreground,
-                (30, y, WIDTH - 35, y + 47),
+                (30, y - 4, WIDTH - 35, y + 48),
             )
-
 
         draw_text(
             draw, (40, HEIGHT - 55),
@@ -219,7 +217,6 @@ def generate(out_dir, font_path=None, overwrite=False):
             footer_font, foreground,
             (30, HEIGHT - 65, WIDTH - 35, HEIGHT - 25),
         )
-
 
         rendered.append((filename, image))
         records.append({
@@ -231,27 +228,32 @@ def generate(out_dir, font_path=None, overwrite=False):
             },
         })
 
-
     # Only write images after every layout has passed its checks.
     out_dir.mkdir(parents=True, exist_ok=True)
-    for filename, image in rendered:
-        image.save(out_dir / filename, format="PNG")
+    for (filename, image), record in zip(rendered, records):
+        image_file = out_dir / filename
+        image.save(image_file, format="PNG")
+        record["image_sha256"] = hashlib.sha256(
+            image_file.read_bytes()
+        ).hexdigest()
 
     manifest = {
         "dataset_version": "1.2.0",
         "synthetic": True,
         "sample_count": len(records),
         "font": font_name,
+        "pillow_version": PIL.__version__,
         "image_size": [WIDTH, HEIGHT],
         "notes": [
             "Development dataset; not an independent real-world benchmark.",
             "Scenario labels are fictional, not verified threat intelligence.",
             "Duplicate indicators count once per image.",
             "The OCR extractor must not read this answer file.",
+            "Image hashes depend on font and Pillow version; "
+            "regenerating on another system may change them.",
         ],
         "records": records,
     }
-
 
     gt_path.write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
@@ -265,16 +267,17 @@ def generate(out_dir, font_path=None, overwrite=False):
 
 
 def main(argv=None):
+    # This file lives in <repo>/evaluation/ocr_ioc/, so the repo root is parents[2].
     script_file = globals().get("__file__")
     root = (
-        Path(script_file).resolve().parents[1]
+        Path(script_file).resolve().parents[2]
         if script_file else Path.cwd()
     )
 
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--out-dir", type=Path,
-        default=root / "evaluation/ocr_samples",
+        default=root / "evaluation/datasets/ocr_ioc_synthetic",
     )
     parser.add_argument("--font-path", type=Path)
     parser.add_argument("--overwrite", action="store_true")

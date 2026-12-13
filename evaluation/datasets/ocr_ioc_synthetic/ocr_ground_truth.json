@@ -1,0 +1,122 @@
+{
+  "dataset_version": "1.2.0",
+  "synthetic": true,
+  "sample_count": 6,
+  "font": "consola.ttf",
+  "pillow_version": "13.0.0",
+  "image_size": [
+    1400,
+    440
+  ],
+  "notes": [
+    "Development dataset; not an independent real-world benchmark.",
+    "Scenario labels are fictional, not verified threat intelligence.",
+    "Duplicate indicators count once per image.",
+    "The OCR extractor must not read this answer file.",
+    "Image hashes depend on font and Pillow version; regenerating on another system may change them."
+  ],
+  "records": [
+    {
+      "filename": "01_network_inventory.png",
+      "image_path": "01_network_inventory.png",
+      "expected_iocs": {
+        "ips": [
+          "203.0.113.45",
+          "10.10.1.1",
+          "192.168.10.50",
+          "10.10.20.14"
+        ],
+        "cves": [
+          "CVE-2024-10441"
+        ],
+        "domains": [
+          "proxy-01.example.com"
+        ],
+        "hashes": []
+      },
+      "image_sha256": "100263082b9c995a667c5c57b4b0b972743c6e3300c2f7d970c44cfcebf79fc7"
+    },
+    {
+      "filename": "02_firewall_alert_log.png",
+      "image_path": "02_firewall_alert_log.png",
+      "expected_iocs": {
+        "ips": [
+          "192.0.2.34",
+          "172.16.5.12"
+        ],
+        "cves": [
+          "CVE-2023-50164"
+        ],
+        "domains": [
+          "update-gateway.example.net"
+        ],
+        "hashes": []
+      },
+      "image_sha256": "541924e6fee7a43947a769d1cb01a9c0da035b7039d899fddc9cb3eeb54796f1"
+    },
+    {
+      "filename": "03_endpoint_triage.png",
+      "image_path": "03_endpoint_triage.png",
+      "expected_iocs": {
+        "ips": [
+          "198.51.100.156"
+        ],
+        "cves": [
+          "CVE-2021-44228"
+        ],
+        "domains": [],
+        "hashes": [
+          "2d462362fcb271a9724b374409804c5c",
+          "e228d008574fe6fad218c9cd374e3196ed3e0b969e82f1ecb507e4ec77029d6f"
+        ]
+      },
+      "image_sha256": "df857288863df48ddef1fd3f9c6e1ec7f6f8c876a8aa8e8ff6bba29037b62cc8"
+    },
+    {
+      "filename": "04_vulnerability_summary.png",
+      "image_path": "04_vulnerability_summary.png",
+      "expected_iocs": {
+        "ips": [
+          "198.51.100.88"
+        ],
+        "cves": [
+          "CVE-2024-3400",
+          "CVE-2023-4966"
+        ],
+        "domains": [
+          "vpn-gateway.example.org"
+        ],
+        "hashes": []
+      },
+      "image_sha256": "6548e322fbf170925ecdf1753cf113bba1fb30daf8b6bc1dca59679518b222e0"
+    },
+    {
+      "filename": "05_email_header_trace.png",
+      "image_path": "05_email_header_trace.png",
+      "expected_iocs": {
+        "ips": [
+          "192.0.2.52"
+        ],
+        "cves": [
+          "CVE-2023-23397"
+        ],
+        "domains": [
+          "mail-review.example.com"
+        ],
+        "hashes": []
+      },
+      "image_sha256": "0bc449827de5024e76500605b3c093069d0961a45daddf38132787a4a6ea21f6"
+    },
+    {
+      "filename": "06_negative_control.png",
+      "image_path": "06_negative_control.png",
+      "expected_iocs": {
+        "ips": [],
+        "cves": [],
+        "domains": [],
+        "hashes": []
+      },
+      "image_sha256": "1ca16d29d70c436f25c78b410f426ff3ab579871e21c3f51b080ea482ac6186a"
+    }
+  ]
+}

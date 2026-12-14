@@ -4,18 +4,21 @@ import argparse
 import csv
 import hashlib
 import json
+import platform
 import statistics
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from importlib.metadata import version, PackageNotFoundError
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+# This file lives in <repo>/evaluation/ocr_ioc/, so the repo root is parents[2].
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-
 from core.ocr_ioc import CATEGORIES, analyze_image
+
 
 def pairs(values):
     if set(values) != set(CATEGORIES):
@@ -38,15 +41,32 @@ def scores(tp, fp, fn):
     }
 
 
-def git_commit():
+def _git(*args):
     try:
         result = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
+            ["git", *args],
             capture_output=True, text=True, cwd=ROOT, check=True,
         )
-        return result.stdout.strip() or None
+        return result.stdout.strip()
     except Exception:
         return None
+
+
+def git_commit():
+    return _git("rev-parse", "HEAD") or None
+
+
+def git_dirty():
+    """True if the working tree has uncommitted changes; None if unknown."""
+    status = _git("status", "--porcelain")
+    return None if status is None else bool(status)
+
+
+def file_sha256(path):
+    path = Path(path)
+    if not path.is_file():
+        return None
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def package_version(name):
@@ -62,29 +82,24 @@ def evaluate(ground_truth, out_dir, overwrite=False):
     json_path = out / "ocr_results.json"
     csv_path = out / "ocr_summary.csv"
 
-
     if not overwrite and (json_path.exists() or csv_path.exists()):
         raise FileExistsError("Results exist; choose a new output directory")
-
 
     manifest = json.loads(gt.read_text(encoding="utf-8"))
     records = manifest["records"]
     if not records:
         raise ValueError("No benchmark records found")
 
-
     results = []
     total_tp = total_fp = total_fn = errors = 0
     by_cat = {c: [0, 0, 0] for c in CATEGORIES}  # tp, fp, fn
     latencies = []
-
 
     for index, item in enumerate(records):
         expected = pairs(item["expected_iocs"])
         image_path = (gt.parent / item["image_path"]).resolve()
         if not image_path.is_relative_to(gt.parent):
             raise ValueError("Image path escapes dataset directory")
-
 
         t0 = time.perf_counter()
         try:
@@ -100,7 +115,6 @@ def evaluate(ground_truth, out_dir, overwrite=False):
         if error is None:
             latencies.append(elapsed)
 
-
         tp = len(expected & predicted)
         fp = len(predicted - expected)
         fn = len(expected - predicted)
@@ -108,14 +122,12 @@ def evaluate(ground_truth, out_dir, overwrite=False):
         total_fp += fp
         total_fn += fn
 
-
         for cat in CATEGORIES:
             e = {v for k, v in expected if k == cat}
             p = {v for k, v in predicted if k == cat}
             by_cat[cat][0] += len(e & p)
             by_cat[cat][1] += len(p - e)
             by_cat[cat][2] += len(e - p)
-
 
         results.append({
             "filename": item["filename"],
@@ -132,7 +144,6 @@ def evaluate(ground_truth, out_dir, overwrite=False):
             "false_negatives": sorted(expected - predicted),
         })
 
-
     # Exclude the first image: it includes EasyOCR model load time.
     steady = latencies[1:] if len(latencies) > 1 else latencies
     latency_summary = {
@@ -143,9 +154,10 @@ def evaluate(ground_truth, out_dir, overwrite=False):
         "mean_excluding_first": (
             round(statistics.mean(steady), 3) if steady else None
         ),
+        "scope": "analyze_image only (OCR + IOC extraction); "
+                 "KEV lookup and LLM time are not included.",
         "note": "First image includes one-time EasyOCR model load.",
     }
-
 
     report = {
         "dataset_version": manifest.get("dataset_version"),
@@ -157,13 +169,25 @@ def evaluate(ground_truth, out_dir, overwrite=False):
         },
         "latency": latency_summary,
         "metadata": {
+            "run_timestamp_utc": datetime.now(timezone.utc).isoformat(
+                timespec="seconds"
+            ),
             "git_commit": git_commit(),
+            "git_dirty": git_dirty(),
+            "ocr_ioc_sha256": file_sha256(ROOT / "core" / "ocr_ioc.py"),
             "easyocr": package_version("easyocr"),
+            "torch": package_version("torch"),
+            "python": platform.python_version(),
+            "platform": platform.platform(),
+            "processor": platform.processor() or None,
+            "ocr_device": "cpu (gpu=False in core.ocr_ioc)",
+            "dataset_font": manifest.get("font"),
             "ground_truth_sha256": hashlib.sha256(
                 gt.read_bytes()
             ).hexdigest(),
-            "note": "git_commit reflects repo state at run time; "
-                    "uncommitted changes are not captured.",
+            "note": "git_dirty=true means the code that ran may differ "
+                    "from git_commit; ocr_ioc_sha256 identifies the exact "
+                    "extractor file used.",
         },
         "policy": {
             "matching": "Unique type/value pairs per image, case-insensitive",
@@ -175,13 +199,11 @@ def evaluate(ground_truth, out_dir, overwrite=False):
         "per_image": results,
     }
 
-
     out.mkdir(parents=True, exist_ok=True)
     json_path.write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
-
 
     columns = [
         "filename", "status", "latency_seconds", "tp", "fp", "fn",
@@ -201,7 +223,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--ground-truth", type=Path,
-        default=ROOT / "evaluation/ocr_samples/ocr_ground_truth.json",
+        default=ROOT / "evaluation/datasets/ocr_ioc_synthetic/ocr_ground_truth.json",
     )
     parser.add_argument(
         "--out-dir", type=Path,
@@ -209,7 +231,6 @@ def main(argv=None):
     )
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args(argv)
-
 
     report = evaluate(args.ground_truth, args.out_dir, args.overwrite)
     print(json.dumps({
@@ -220,7 +241,6 @@ def main(argv=None):
         "latency": report["latency"],
     }, indent=2))
     print(f"Results saved to: {args.out_dir.resolve()}")
-
 
     if report["failed_images"]:
         raise SystemExit("Some images failed; inspect ocr_results.json")

@@ -1,0 +1,258 @@
+{
+  "dataset_version": "1.2.0",
+  "total_images": 6,
+  "failed_images": 0,
+  "micro": {
+    "tp": 19,
+    "fp": 1,
+    "fn": 2,
+    "precision": 0.95,
+    "recall": 0.9047619047619048,
+    "f1": 0.926829268292683
+  },
+  "per_category": {
+    "ips": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.8888888888888888,
+      "f1": 0.9411764705882353
+    },
+    "cves": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "domains": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "hashes": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5
+    }
+  },
+  "latency": {
+    "first_image_seconds": 7.928,
+    "median_excluding_first": 1.794,
+    "mean_excluding_first": 1.843,
+    "scope": "analyze_image only (OCR + IOC extraction); KEV lookup and LLM time are not included.",
+    "note": "First image includes one-time EasyOCR model load."
+  },
+  "metadata": {
+    "run_timestamp_utc": "2026-12-12T14:18:04+00:00",
+    "git_commit": null,
+    "git_dirty": null,
+    "ocr_ioc_sha256": "b33311b42c2fdd056fe30b1790a2fda315a65ddb76e418d584e3c44483a61d17",
+    "easyocr": "1.7.2",
+    "torch": "2.15.0",
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD",
+    "ocr_device": "cpu (gpu=False in core.ocr_ioc)",
+    "dataset_font": "consola.ttf",
+    "ground_truth_sha256": "0966f906e4d9a6fb8543e868d7918a986fc480eacadd1dd7edbf877c6d272a25",
+    "note": "git_dirty=true means the code that ran may differ from git_commit; ocr_ioc_sha256 identifies the exact extractor file used."
+  },
+  "policy": {
+    "matching": "Unique type/value pairs per image, case-insensitive",
+    "undefined_metrics": null,
+    "errors": "Recorded separately; expected items count as FN",
+    "latency": "First image excluded from median/mean because it includes model load time"
+  },
+  "per_image": [
+    {
+      "filename": "01_network_inventory.png",
+      "status": "ok",
+      "latency_seconds": 7.928,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "negative_control_pass": null,
+      "error": null,
+      "raw_text": "SYNTHETIC\nSOC\nNETWORK\nINVENTORY\nEdge VIP:\n203.0.113.45\nInternal gateway =\n10.10.1.1\nProxy host:\nproxy-01.example.com\nIP:\n192.168.10.50\nVulnerability reference:\nCVE-2024-10441\nDatabase asset:\n10.10.20.14\nReview status\npending\nSYNTHETIC BENCHMARK\nNOT\nLIVE INCIDENT",
+      "predicted": {
+        "ips": [
+          "10.10.1.1",
+          "10.10.20.14",
+          "192.168.10.50",
+          "203.0.113.45"
+        ],
+        "cves": [
+          "CVE-2024-10441"
+        ],
+        "domains": [
+          "proxy-01.example.com"
+        ],
+        "hashes": []
+      },
+      "false_positives": [],
+      "false_negatives": []
+    },
+    {
+      "filename": "02_firewall_alert_log.png",
+      "status": "ok",
+      "latency_seconds": 1.788,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "negative_control_pass": null,
+      "error": null,
+      "raw_text": "SYNTHETIC\nSOC\nFIREWALL\nALERT\n2026-11-18714:22:092\nDENY TCP SRC=192.0.2.34\nDST=172.16.5.12 DPT=8080\nRef:\nCVE-2023-50164\nBlocked destination:\nupdate-gateway.example.net\nAsset review queued=\n172.16.5.12\nSYNTHETIC   BENCHMARK\nNOT\nLIVE INCIDENT",
+      "predicted": {
+        "ips": [
+          "172.16.5.12",
+          "192.0.2.34"
+        ],
+        "cves": [
+          "CVE-2023-50164"
+        ],
+        "domains": [
+          "update-gateway.example.net"
+        ],
+        "hashes": []
+      },
+      "false_positives": [],
+      "false_negatives": []
+    },
+    {
+      "filename": "03_endpoint_triage.png",
+      "status": "ok",
+      "latency_seconds": 1.957,
+      "tp": 3,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.75,
+      "recall": 0.75,
+      "f1": 0.75,
+      "negative_control_pass": null,
+      "error": null,
+      "raw_text": "SYNTHETIC\nSOC\nENDPOINT\nTRIAGE\nArtifact filename\nsample\n_update_\nexe\nSynthetic MDS:\n2d462362fcb271a97246374409804c5c\nSynthetic SHA-256:\ne228d008574fe6fad218c9cd374e3196ed3e0b969e82f1ecb507e4ec77029d6f\nVulnerability reference\nCVE-2021-44228\nRemote address\n198.51.100.156\nInterval:\n60s\nSYNTHETIC BENCHMARK\nNOT\nLIVE INCIDENT",
+      "predicted": {
+        "ips": [
+          "198.51.100.156"
+        ],
+        "cves": [
+          "CVE-2021-44228"
+        ],
+        "domains": [],
+        "hashes": [
+          "2d462362fcb271a97246374409804c5c",
+          "e228d008574fe6fad218c9cd374e3196ed3e0b969e82f1ecb507e4ec77029d6f"
+        ]
+      },
+      "false_positives": [
+        [
+          "hashes",
+          "2d462362fcb271a97246374409804c5c"
+        ]
+      ],
+      "false_negatives": [
+        [
+          "hashes",
+          "2d462362fcb271a9724b374409804c5c"
+        ]
+      ]
+    },
+    {
+      "filename": "04_vulnerability_summary.png",
+      "status": "ok",
+      "latency_seconds": 1.794,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "negative_control_pass": null,
+      "error": null,
+      "raw_text": "SYNTHETIC\nSOC\nVULNERABILITY\nREVIEW\nAsset label\nvpn-gateway.example.org\nAddress:\n198.51.100.88\nOwner\nSOC Tier-2\nReview references\nCVE-2024-3400 and\nCVE-2023-4966\nAsset-\nto-vulnerability applicability:\nnot verified\nSYNTHETIC BENCHMARK\nNOT\nLIVE INCIDENT",
+      "predicted": {
+        "ips": [
+          "198.51.100.88"
+        ],
+        "cves": [
+          "CVE-2023-4966",
+          "CVE-2024-3400"
+        ],
+        "domains": [
+          "vpn-gateway.example.org"
+        ],
+        "hashes": []
+      },
+      "false_positives": [],
+      "false_negatives": []
+    },
+    {
+      "filename": "05_email_header_trace.png",
+      "status": "ok",
+      "latency_seconds": 1.743,
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1": 0.8,
+      "negative_control_pass": null,
+      "error": null,
+      "raw_text": "SYNTHETIC\nSOC\nEMAIL\nHEADER\nREVIEW\nReceived:\nfrom mail-review.example.com (192 _\n0.2.52)\nX-Originating-IP:\n192\n0.2.52\nAttachment filename\ninvoice_2026.pdf _\nexe\nInvestigation reference\nCVE-2023-23397\nSYNTHETIC BENCHMARK\nNOT\nLIVE INCIDENT",
+      "predicted": {
+        "ips": [],
+        "cves": [
+          "CVE-2023-23397"
+        ],
+        "domains": [
+          "mail-review.example.com"
+        ],
+        "hashes": []
+      },
+      "false_positives": [],
+      "false_negatives": [
+        [
+          "ips",
+          "192.0.2.52"
+        ]
+      ]
+    },
+    {
+      "filename": "06_negative_control.png",
+      "status": "ok",
+      "latency_seconds": 1.931,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "negative_control_pass": true,
+      "error": null,
+      "raw_text": "SYNTHETIC\nSOC\nNEGATIVE\nCONTROL\nSystem status\nnormal\nOpen incidents\nInvalid address token:\n999.999.999.999\nShort hex token:\ndeadbeef\nAsset ticket\n20261118\nLong numeric\ntoken:\n12345678901234567890123456789012\nPatch\ncompliance\n100%\nObservation Window=\n24 hours\nSYNTHETIC BENCHMARK\nNOT\nLIVE INCIDENT",
+      "predicted": {
+        "ips": [],
+        "cves": [],
+        "domains": [],
+        "hashes": []
+      },
+      "false_positives": [],
+      "false_negatives": []
+    }
+  ]
+}

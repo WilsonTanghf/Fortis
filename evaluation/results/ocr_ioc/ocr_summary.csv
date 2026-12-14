@@ -1,0 +1,7 @@
+filename,status,latency_seconds,tp,fp,fn,precision,recall,f1,negative_control_pass,error
+01_network_inventory.png,ok,7.928,6,0,0,1.0,1.0,1.0,,
+02_firewall_alert_log.png,ok,1.788,4,0,0,1.0,1.0,1.0,,
+03_endpoint_triage.png,ok,1.957,3,1,1,0.75,0.75,0.75,,
+04_vulnerability_summary.png,ok,1.794,4,0,0,1.0,1.0,1.0,,
+05_email_header_trace.png,ok,1.743,2,0,1,1.0,0.6666666666666666,0.8,,
+06_negative_control.png,ok,1.931,0,0,0,,,,True,
